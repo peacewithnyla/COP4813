@@ -478,10 +478,10 @@
       <div class="rules-box">
         <h3>How to Play</h3>
         <ol>
-          <li><strong>Choose Mode &amp; Topic:</strong> <strong>Guided Mode</strong> chains each word from the glowing pink letter (across or down) after Word 1. <strong>Challenge Mode</strong> hides unchained words anywhere on the board, including diagonals.</li>
+          <li><strong>Choose Mode &amp; Topic:</strong> <strong>Guided Mode</strong> chains each word from the glowing pink letter after the first word is found. <strong>Challenge Mode</strong> hides unchained words anywhere on the board, including diagonals.</li>
           <li><strong>Solve the Clue:</strong> Use the active clue and letter count to uncover the hidden word.</li>
-          <li><strong>Highlight Your Answer:</strong> Click and drag in a straight line, or click the first and last tile. Words can run forward or backward.</li>
-          <li><strong>Score &amp; Beat the Clock:</strong> The timer starts on your first click. Guided Mode awards <strong>+100 pts</strong> (+25 streak, -15 miss, -25 hint). Challenge Mode awards <strong>+150 pts</strong> (+35 streak, -20 miss, -30 hint).</li>
+          <li><strong>Highlight Your Answer:</strong> Click and drag in a straight line, or click the first and last tile.</li>
+          <li><strong>Score &amp; Beat the Clock:</strong> The timer starts on your first click. Guided Mode <strong>+100 pts </strong> (+25 streak, -15 miss, -25 hint). Challenge Mode <strong>+150 pts</strong> (+35 streak, -20 miss, -30 hint).</li>
         </ol>
       </div>
 
@@ -491,7 +491,7 @@
           <button class="mode-btn active" id="mode-guided" onclick="setMode('guided')">Guided Mode (Word Chain)</button>
           <button class="mode-btn" id="mode-challenge" onclick="setMode('challenge')">Challenge Mode (Unchained)</button>
         </div>
-        <p class="mode-desc" id="mode-desc">Guided Mode: Solve Word 1 on your own, then follow the glowing pink anchor tile up, down, left, or right through all 7 chained words.</p>
+        <p class="mode-desc" id="mode-desc">Guided Mode: Solve the first word, then follow the glowing pink tile to find all of the words.</p>
       </div>
 
       <!-- Level Picker -->
@@ -820,7 +820,7 @@
         });
       });
 
-      // Fill empty spaces with realistic decoy letters
+      // Fill empty spaces with decoy letters
       for (let r = 0; r < GRID_SIZE; r++) {
         for (let c = 0; c < GRID_SIZE; c++) {
           if (boardLetters[r][c] === "") {
@@ -839,7 +839,7 @@
       const round = getActiveRounds()[currentRoundIndex];
       let activeStartKey = null;
 
-      // Only show glowing pink anchor tile in Guided Mode (after Word 1 is found)
+      // Only show glowing pink anchor tile in Guided Mode (after first word is found)
       if (gameMode === "guided" && !roundFinished && currentWordIndex > 0) {
         const prevWord = round.words[currentWordIndex - 1];
         const prevCells = getWordCells(prevWord);
