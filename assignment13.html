@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nyla Webb | Assignment 13 - Word Chain Grid Game</title>
+  <title>Nyla Webb | Assignment 13 &amp; 14 - Word Chain Grid Game</title>
 
   <link rel="stylesheet" href="theme.css" />
 
@@ -44,6 +44,47 @@
     .rules-box ol { margin: 0; padding-left: 20px; color: #444; font-size: 0.92rem; }
     .rules-box li { margin-bottom: 4px; }
 
+    /* Difficulty Mode Toggle (Option D) */
+    .mode-toggle-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background: #f8fbf9;
+      border: 2px solid #89bfa3;
+      border-radius: 14px;
+    }
+    .mode-toggle {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .mode-btn {
+      padding: 9px 18px;
+      border-radius: 22px;
+      border: 2px solid #db2777;
+      background: #ffffff;
+      color: #6e1635;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: all 0.2s;
+    }
+    .mode-btn:hover { background: #fdf2f8; }
+    .mode-btn.active {
+      background: #db2777;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(219, 39, 119, 0.28);
+    }
+    .mode-desc {
+      margin: 8px 0 0 0;
+      font-size: 0.88rem;
+      color: #555;
+      text-align: center;
+    }
+
     /* Theme Selector Buttons */
     .round-selector {
       display: flex;
@@ -82,7 +123,7 @@
     .stat-label { font-size: 0.78rem; text-transform: uppercase; color: #777; font-weight: bold; }
     .stat-value { font-size: 1.3rem; font-weight: bold; color: #db2777; }
 
-    /* Visual Word Chain Track */
+    /* Visual Word Progress Track */
     .chain-track {
       display: flex;
       flex-wrap: wrap;
@@ -126,6 +167,26 @@
     }
     .clue-text { font-size: 1.15rem; font-weight: 600; margin: 6px 0 0 0; }
     .hint-text { font-size: 0.9rem; color: #fde68a; margin-top: 6px; min-height: 20px; }
+
+    /* Quick Re-open Banner (shown if player closes modal to inspect board) */
+    .complete-banner {
+      display: none;
+      width: 100%;
+      background: #fdf2f8;
+      border: 2px solid #db2777;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .complete-banner span {
+      font-weight: bold;
+      color: #6e1635;
+    }
 
     /* Main Game Area */
     .game-layout {
@@ -225,25 +286,62 @@
       font-weight: bold;
       cursor: pointer;
       font-size: 0.95rem;
-      transition: opacity 0.2s;
+      transition: opacity 0.2s, transform 0.15s;
     }
-    .action-btn:hover { opacity: 0.9; }
+    .action-btn:hover { opacity: 0.92; transform: translateY(-1px); }
     .btn-hint { background: #db2777; color: #ffffff; }
     .btn-clear { background: #f3f4f6; color: #333; border: 1px solid #ccc; }
     .btn-reset { background: #89bfa3; color: #ffffff; }
 
-    /* End-of-Round Summary Panel */
-    .summary-box {
+    /* Victory Popup Modal (Option A) */
+    .modal-overlay {
       display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
       width: 100%;
-      margin-top: 10px;
-      padding: 20px;
-      background: #fdf2f8;
-      border: 2px solid #db2777;
-      border-radius: 14px;
-      text-align: center;
+      height: 100%;
+      background: rgba(110, 22, 53, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-    .summary-box h2 { margin-top: 0; color: #db2777; }
+    .modal-overlay.show {
+      display: flex;
+    }
+    .modal-card {
+      background: #ffffff;
+      border: 3px solid #89bfa3;
+      border-radius: 20px;
+      max-width: 480px;
+      width: 100%;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: modalPop 0.25s ease-out;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-card h2 {
+      margin: 0 0 8px 0;
+      color: #db2777;
+      font-size: 1.7rem;
+    }
+    .modal-mode-tag {
+      display: inline-block;
+      background: #fdf2f8;
+      color: #db2777;
+      border: 1px solid #fbcfe8;
+      padding: 3px 12px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
     .rank-badge {
       display: inline-block;
       background: #6e1635;
@@ -251,7 +349,53 @@
       padding: 6px 18px;
       border-radius: 20px;
       font-weight: bold;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .best-banner {
+      display: none;
+      background: #fef08a;
+      color: #854d0e;
+      border: 1px solid #eab308;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .modal-stat-item {
+      background: #f8fbf9;
+      border: 2px solid #e2efe8;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .modal-stat-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      color: #666;
+      font-weight: bold;
+    }
+    .modal-stat-val {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #6e1635;
+    }
+    .modal-bonus-note {
+      font-size: 0.85rem;
+      color: #2d7a55;
+      font-weight: 600;
+      margin: -8px 0 16px 0;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
   </style>
 </head>
@@ -281,7 +425,7 @@
           <li><a href="assignment10.html">Assignment 10</a></li>
           <li><a href="assignment11.html">Assignment 11</a></li>
           <li><a href="assignment12.html">Assignment 12</a></li>
-          <li><a href="assignment13.html">Assignment 13</a></li>
+          <li><a href="assignment13.html">Assignment 13 &amp; 14</a></li>
         </ul>
       </li>
       <li><a href="#">Nyla's Sites</a>
@@ -296,27 +440,36 @@
   <main>
     <div class="game-card">
       <h1>Word Chain Crossword Search</h1>
-      <p class="subtitle">Read the crossword clue, find the word in the grid, and chain each new word from the last letter of the previous word.</p>
+      <p class="subtitle">Solve crossword clues to hunt down vocabulary words. Play Word Chain Mode or test your skills in Challenge Mode!</p>
 
-      <!-- Rule Set (Requirement 1) -->
+      <!-- Rule Set -->
       <div class="rules-box">
         <h3>How to Play</h3>
         <ol>
+          <li>Choose <strong>Guided Mode</strong> (each new word chains from the glowing pink last letter of the previous word) or <strong>Challenge Mode</strong> (no chain rule, no glowing start letter, and extra bonus points).</li>
           <li>Read the <strong>Crossword Clue</strong> and letter count below.</li>
           <li><strong>Click and drag</strong> across letters in a straight line (up, down, left, or right), or <strong>click the first letter and then click the last letter</strong> to select your answer.</li>
-          <li>After you find a word, its <strong>last letter glows dark pink</strong>. The next word in the chain starts directly on that glowing tile!</li>
-          <li>Earn <strong>+100 points</strong> per word (+25 streak bonus for no mistakes). Wrong guess <strong>-15 points</strong>, and hints <strong>-25 points</strong>.</li>
+          <li>Earn <strong>+100 points</strong> per word in Guided Mode (+25 streak bonus) or <strong>+150 points</strong> per word in Challenge Mode (+35 streak bonus). Wrong guesses cost <strong>-15 points</strong>, and hints cost <strong>-25 points</strong>. The timer begins when you select your first letter.</li>
         </ol>
       </div>
 
-      <!-- Theme / Level Picker -->
+      <!-- Difficulty Mode Toggle -->
+      <div class="mode-toggle-wrapper">
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="mode-guided" onclick="setMode('guided')">Guided Mode (Word Chain)</button>
+          <button class="mode-btn" id="mode-challenge" onclick="setMode('challenge')">Challenge Mode (Unchained + Bonus Pts)</button>
+        </div>
+        <p class="mode-desc" id="mode-desc">Guided Mode: Every new word starts directly on the glowing dark pink last letter of the previous word.</p>
+      </div>
+
+      <!-- Level Picker -->
       <div class="round-selector">
         <button class="round-btn active" onclick="loadRound(0)">Round 1: Nature &amp; Earth</button>
         <button class="round-btn" onclick="loadRound(1)">Round 2: Tech &amp; Coding</button>
         <button class="round-btn" onclick="loadRound(2)">Round 3: Space &amp; Science</button>
       </div>
 
-      <!-- Player Performance Metrics (Requirement 2) -->
+      <!-- Player Performance Metrics -->
       <div class="stats-bar">
         <div class="stat-box">
           <div class="stat-label">Score</div>
@@ -340,7 +493,7 @@
         </div>
       </div>
 
-      <!-- Chain Progress Display -->
+      <!-- Progress Display -->
       <div class="chain-track" id="chain-track"></div>
 
       <!-- Active Crossword Clue -->
@@ -348,6 +501,13 @@
         <div class="clue-meta" id="clue-meta">Word 1 of 6</div>
         <div class="clue-text" id="clue-text">Loading clue...</div>
         <div class="hint-text" id="hint-text"></div>
+      </div>
+
+      <!-- Re-open Banner -->
+      <div class="complete-banner" id="complete-banner">
+        <span>Round Complete! Ready to move on?</span>
+        <button class="action-btn btn-hint" onclick="nextRound()">Play Next Round</button>
+        <button class="action-btn btn-reset" onclick="openModal()">View Stats Popup</button>
       </div>
 
       <!-- Grid & Controls -->
@@ -361,34 +521,63 @@
           <button class="action-btn btn-clear" onclick="clearSelection()">Clear Selection</button>
           <button class="action-btn btn-reset" onclick="loadRound(currentRoundIndex)">Restart Round</button>
         </div>
-
-        <!-- Round Complete Summary -->
-        <div class="summary-box" id="summary-box">
-          <h2>Chain Complete!</h2>
-          <div class="rank-badge" id="summary-rank">Word Chain Master</div>
-          <p id="summary-details"></p>
-          <button class="action-btn btn-hint" id="next-round-btn" onclick="nextRound()">Play Next Round</button>
-        </div>
       </div>
     </div>
   </main>
+
+  <!-- Victory Popup Modal -->
+  <div class="modal-overlay" id="victory-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-mode-tag" id="modal-mode-tag">Guided Mode</div>
+      <h2 id="modal-title">Round Complete!</h2>
+      <div class="rank-badge" id="modal-rank">S-Rank: Word Chain Master!</div>
+      <div class="best-banner" id="modal-best-banner">New Personal Best Score!</div>
+
+      <div class="modal-stats">
+        <div class="modal-stat-item">
+          <div class="modal-stat-label">Final Score</div>
+          <div class="modal-stat-val" id="modal-score">0</div>
+        </div>
+        <div class="modal-stat-item">
+          <div class="modal-stat-label">Accuracy</div>
+          <div class="modal-stat-val" id="modal-accuracy">100%</div>
+        </div>
+        <div class="modal-stat-item">
+          <div class="modal-stat-label">Time</div>
+          <div class="modal-stat-val" id="modal-time">0:00</div>
+        </div>
+        <div class="modal-stat-item">
+          <div class="modal-stat-label">Hints Used</div>
+          <div class="modal-stat-val" id="modal-hints">0</div>
+        </div>
+      </div>
+
+      <p class="modal-bonus-note" id="modal-bonus-note"></p>
+
+      <div class="modal-actions">
+        <button class="action-btn btn-hint" id="modal-next-btn" onclick="nextRound()">Play Next Round</button>
+        <button class="action-btn btn-reset" id="modal-switch-btn" onclick="switchModeFromModal()">Try Challenge Mode</button>
+        <button class="action-btn btn-clear" onclick="closeModal()">View Board</button>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <p>&copy; 2026 Nyla Webb. Built for COP4813.</p>
   </footer>
 
   <script>
-    // Verified 8x8 interlocking word-chain puzzles
-    const ROUNDS = [
+    // Chained puzzles
+    const GUIDED_ROUNDS = [
       {
         id: "nature",
         title: "Nature & Earth",
         words: [
-          { word: "OCEAN", start: [0, 1], dir: [0, 1], clue: "A huge body of salt water covering most of Earth." },
-          { word: "NEST",  start: [0, 5], dir: [1, 0], clue: "A cozy structure built by birds to hold their eggs." },
+          { word: "OCEAN", start: [0, 1], dir: [0, 1],  clue: "A huge body of salt water covering most of Earth." },
+          { word: "NEST",  start: [0, 5], dir: [1, 0],  clue: "A cozy structure built by birds to hold their eggs." },
           { word: "TIGER", start: [3, 5], dir: [0, -1], clue: "A large striped wild cat native to Asia." },
-          { word: "ROOTS", start: [3, 1], dir: [1, 0], clue: "Underground plant parts that absorb water and nutrients." },
-          { word: "SOLAR", start: [7, 1], dir: [0, 1], clue: "Type of renewable energy powered by the Sun." },
+          { word: "ROOTS", start: [3, 1], dir: [1, 0],  clue: "Underground plant parts that absorb water and nutrients." },
+          { word: "SOLAR", start: [7, 1], dir: [0, 1],  clue: "Type of renewable energy powered by the Sun." },
           { word: "RAIN",  start: [7, 5], dir: [-1, 0], clue: "Water droplets that fall from clouds to the ground." }
         ]
       },
@@ -396,24 +585,64 @@
         id: "tech",
         title: "Tech & Coding",
         words: [
-          { word: "CODE",  start: [1, 4], dir: [0, 1], clue: "Written programming instructions executed by a computer." },
-          { word: "EMAIL", start: [1, 7], dir: [1, 0], clue: "Electronic messages sent over a computer network." },
+          { word: "CODE",  start: [1, 4], dir: [0, 1],  clue: "Written programming instructions executed by a computer." },
+          { word: "EMAIL", start: [1, 7], dir: [1, 0],  clue: "Electronic messages sent over a computer network." },
           { word: "LOGIC", start: [5, 7], dir: [0, -1], clue: "Structured reasoning used in if/else conditions." },
           { word: "CLOUD", start: [5, 3], dir: [-1, 0], clue: "Remote internet servers used to store and run data." },
           { word: "DATA",  start: [1, 3], dir: [0, -1], clue: "Raw facts and values collected for processing." },
-          { word: "ARRAY", start: [1, 0], dir: [1, 0], clue: "A data structure that stores an ordered list of items." }
+          { word: "ARRAY", start: [1, 0], dir: [1, 0],  clue: "A data structure that stores an ordered list of items." }
         ]
       },
       {
         id: "space",
         title: "Space & Science",
         words: [
-          { word: "ORBIT", start: [4, 2], dir: [0, 1], clue: "The curved path a planet or moon follows around a star." },
+          { word: "ORBIT", start: [4, 2], dir: [0, 1],  clue: "The curved path a planet or moon follows around a star." },
           { word: "TITAN", start: [4, 6], dir: [-1, 0], clue: "Saturn's largest moon, famous for its thick atmosphere." },
           { word: "NOVA",  start: [0, 6], dir: [0, -1], clue: "A sudden bright explosion on the surface of a star." },
-          { word: "ATOM",  start: [0, 3], dir: [1, 0], clue: "The basic microscopic building block of matter." },
+          { word: "ATOM",  start: [0, 3], dir: [1, 0],  clue: "The basic microscopic building block of matter." },
           { word: "MARS",  start: [3, 3], dir: [0, -1], clue: "The fourth planet from the Sun, known as the Red Planet." },
-          { word: "SPACE", start: [3, 0], dir: [1, 0], clue: "The vast expanse beyond Earth's atmosphere." }
+          { word: "SPACE", start: [3, 0], dir: [1, 0],  clue: "The vast expanse beyond Earth's atmosphere." }
+        ]
+      }
+    ];
+
+    // Verified 8x8 Challenge Mode (Unchained Crossword Word Search) puzzles
+    const CHALLENGE_ROUNDS = [
+      {
+        id: "nature",
+        title: "Nature & Earth",
+        words: [
+          { word: "FOREST", start: [0, 1], dir: [0, 1],  clue: "A large area covered densely with trees and undergrowth." },
+          { word: "RIVER",  start: [0, 3], dir: [1, 0],  clue: "A natural flowing stream of fresh water heading to the sea." },
+          { word: "CORAL",  start: [2, 7], dir: [1, 0],  clue: "Marine organisms that form colorful underwater reefs." },
+          { word: "STORM",  start: [5, 0], dir: [-1, 0], clue: "A violent weather event with strong winds and heavy rain." },
+          { word: "BLOOM",  start: [6, 5], dir: [0, -1], clue: "A flower or the state of a plant opening its petals." },
+          { word: "FERN",   start: [4, 5], dir: [-1, 0], clue: "A leafy green non-flowering plant that grows in shady woods." }
+        ]
+      },
+      {
+        id: "tech",
+        title: "Tech & Coding",
+        words: [
+          { word: "SCRIPT", start: [0, 2], dir: [0, 1],  clue: "A file of code interpreted to automate tasks on a web page." },
+          { word: "SERVER", start: [0, 2], dir: [1, 0],  clue: "A computer system that delivers web pages and data to clients." },
+          { word: "PIXEL",  start: [7, 6], dir: [0, -1], clue: "The smallest single dot of color on a digital screen." },
+          { word: "CACHE",  start: [2, 6], dir: [1, 0],  clue: "Temporary fast-access memory used to load sites quicker." },
+          { word: "DEBUG",  start: [6, 0], dir: [-1, 0], clue: "The process of finding and fixing errors in a program." },
+          { word: "HTML",   start: [5, 7], dir: [-1, 0], clue: "The standard markup language used to structure web pages." }
+        ]
+      },
+      {
+        id: "space",
+        title: "Space & Science",
+        words: [
+          { word: "COMET",  start: [1, 0], dir: [0, 1],  clue: "An icy space object that grows a glowing tail near the Sun." },
+          { word: "METEOR", start: [1, 2], dir: [1, 0],  clue: "A space rock that burns brightly as it enters Earth's sky." },
+          { word: "VENUS",  start: [0, 7], dir: [0, -1], clue: "The hottest planet in our solar system, second from the Sun." },
+          { word: "ROCKET", start: [2, 6], dir: [1, 0],  clue: "A powerful vehicle propelled into space by jet engines." },
+          { word: "LUNAR",  start: [7, 4], dir: [0, -1], clue: "A scientific term relating specifically to the Moon." },
+          { word: "EARTH",  start: [2, 4], dir: [1, 0],  clue: "The third planet from the Sun and the only known world with life." }
         ]
       }
     ];
@@ -421,6 +650,7 @@
     const GRID_SIZE = 8;
     const FILLER_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
+    let gameMode = "guided"; // "guided" or "challenge"
     let currentRoundIndex = 0;
     let currentWordIndex = 0;
     let boardLetters = [];
@@ -444,6 +674,10 @@
     let timerStarted = false;
     let roundFinished = false;
 
+    function getActiveRounds() {
+      return gameMode === "guided" ? GUIDED_ROUNDS : CHALLENGE_ROUNDS;
+    }
+
     function getWordCells(wordObj) {
       const cells = [];
       for (let i = 0; i < wordObj.word.length; i++) {
@@ -459,6 +693,21 @@
       return `${r},${c}`;
     }
 
+    function setMode(mode) {
+      gameMode = mode;
+      document.getElementById("mode-guided").classList.toggle("active", mode === "guided");
+      document.getElementById("mode-challenge").classList.toggle("active", mode === "challenge");
+
+      const descEl = document.getElementById("mode-desc");
+      if (mode === "guided") {
+        descEl.textContent = "Guided Mode: Every new word starts directly on the glowing dark pink last letter of the previous word.";
+      } else {
+        descEl.textContent = "Challenge Mode: No chain rule and no glowing start tile. Words are hidden independently across the grid for +150 pts each!";
+      }
+
+      loadRound(currentRoundIndex);
+    }
+
     function loadRound(index) {
       currentRoundIndex = index;
       currentWordIndex = 0;
@@ -468,6 +717,10 @@
       anchorCell = null;
       isDragging = false;
       roundFinished = false;
+
+      // Hide victory modal and reopen banner
+      closeModal();
+      document.getElementById("complete-banner").style.display = "none";
 
       // Stop and reset timer (waits for first click/selection)
       clearInterval(timerInterval);
@@ -488,9 +741,12 @@
         btn.classList.toggle("active", i === index);
       });
 
-      document.getElementById("summary-box").style.display = "none";
       document.getElementById("hint-text").textContent = "";
-      setFeedback("Find Word #1 by dragging across letters or clicking the start and end tiles. Timer starts on your first click!", "");
+      if (gameMode === "guided") {
+        setFeedback("Find Word #1 by dragging across letters or clicking the start and end tiles. Timer starts on your first click!", "");
+      } else {
+        setFeedback("Challenge Mode active! Solve the clue and hunt anywhere on the grid. Timer starts on your first click!", "");
+      }
 
       buildBoard();
       renderChainTrack();
@@ -499,10 +755,10 @@
     }
 
     function buildBoard() {
-      const round = ROUNDS[currentRoundIndex];
+      const round = getActiveRounds()[currentRoundIndex];
       boardLetters = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(""));
 
-      // Place chained words on the 8x8 grid
+      // Place words on the 8x8 grid
       round.words.forEach(wObj => {
         const cells = getWordCells(wObj);
         cells.forEach(([r, c], idx) => {
@@ -526,9 +782,11 @@
       const gridEl = document.getElementById("word-grid");
       gridEl.innerHTML = "";
 
-      const round = ROUNDS[currentRoundIndex];
+      const round = getActiveRounds()[currentRoundIndex];
       let activeStartKey = null;
-      if (!roundFinished && currentWordIndex > 0) {
+
+      // Only show glowing pink anchor tile in Guided Mode
+      if (gameMode === "guided" && !roundFinished && currentWordIndex > 0) {
         const prevWord = round.words[currentWordIndex - 1];
         const prevCells = getWordCells(prevWord);
         const lastCell = prevCells[prevCells.length - 1];
@@ -548,7 +806,7 @@
 
           if (foundCells.has(key)) cell.classList.add("found");
           if (key === activeStartKey) cell.classList.add("start-anchor");
-          if (hintCells.has(key) && !foundCells.has(key)) cell.classList.add("hint-glow");
+          if (hintCells.has(key)) cell.classList.add("hint-glow");
           if (selectedKeys.has(key)) cell.classList.add("selecting");
 
           cell.addEventListener("mousedown", (e) => {
@@ -641,7 +899,7 @@
     }
 
     function checkSelection() {
-      const round = ROUNDS[currentRoundIndex];
+      const round = getActiveRounds()[currentRoundIndex];
       const target = round.words[currentWordIndex];
       const targetCells = getWordCells(target);
 
@@ -656,16 +914,17 @@
       if (isMatch) {
         correctCount++;
         streak++;
-        const bonus = streak >= 2 ? 25 : 0;
-        score += 100 + bonus;
+        const basePoints = gameMode === "challenge" ? 150 : 100;
+        const streakBonus = streak >= 2 ? (gameMode === "challenge" ? 35 : 25) : 0;
+        score += basePoints + streakBonus;
 
         targetCells.forEach(([r, c]) => foundCells.add(cellKey(r, c)));
         hintCells.clear();
         selectedCells = [];
         currentWordIndex++;
 
-        const bonusNote = bonus > 0 ? ` (+${bonus} streak bonus!)` : "";
-        setFeedback(`Nice! You found "${target.word}"!${bonusNote}`, "good");
+        const bonusNote = streakBonus > 0 ? ` (+${streakBonus} streak bonus!)` : "";
+        setFeedback(`Nice! You found "${target.word}" (+${basePoints} pts)!${bonusNote}`, "good");
         document.getElementById("hint-text").textContent = "";
 
         if (currentWordIndex >= round.words.length) {
@@ -688,16 +947,17 @@
 
     function useHint() {
       if (roundFinished) return;
-      const round = ROUNDS[currentRoundIndex];
+      const round = getActiveRounds()[currentRoundIndex];
       const target = round.words[currentWordIndex];
       const cells = getWordCells(target);
 
       hintsUsed++;
       score = Math.max(0, score - 25);
 
-      // Reveal starting letter for Word 1, or 2nd letter for chained words
-      const revealIndex = currentWordIndex === 0 ? 0 : 1;
-      hintCells.add(cellKey(cells[revealIndex][0], cells[revealIndex][1]));
+      // Highlight the first tile of the target word that is not already found
+      let revealCell = cells.find(([r, c]) => !foundCells.has(cellKey(r, c)));
+      if (!revealCell) revealCell = cells[0];
+      hintCells.add(cellKey(revealCell[0], revealCell[1]));
 
       let dirLabel = "";
       if (target.dir[0] === 0 && target.dir[1] === 1) dirLabel = "Right →";
@@ -706,7 +966,7 @@
       if (target.dir[0] === -1 && target.dir[1] === 0) dirLabel = "Up ↑";
 
       document.getElementById("hint-text").textContent =
-        `Hint: Look ${dirLabel}. The yellow highlighted tile is part of the word!`;
+        `Hint: Look ${dirLabel}. The yellow highlighted tile is part of this word!`;
 
       updateStats();
       renderGrid();
@@ -714,7 +974,7 @@
 
     function renderChainTrack() {
       const trackEl = document.getElementById("chain-track");
-      const round = ROUNDS[currentRoundIndex];
+      const round = getActiveRounds()[currentRoundIndex];
       trackEl.innerHTML = "";
 
       round.words.forEach((wObj, i) => {
@@ -725,13 +985,20 @@
           pill.textContent = wObj.word;
         } else if (i === currentWordIndex && !roundFinished) {
           pill.classList.add("current");
-          pill.textContent = i === 0 ? `${wObj.word[0]}${"_".repeat(wObj.word.length - 1)}` : `${wObj.word[0]}... (${wObj.word.length})`;
+          if (gameMode === "guided") {
+            pill.textContent = i === 0
+              ? `${wObj.word[0]}${"_".repeat(wObj.word.length - 1)}`
+              : `${wObj.word[0]}... (${wObj.word.length})`;
+          } else {
+            pill.textContent = `Word ${i + 1} (${wObj.word.length} letters)`;
+          }
         } else {
           pill.textContent = `Word ${i + 1}`;
         }
         trackEl.appendChild(pill);
 
-        if (i < round.words.length - 1) {
+        // Only show chain arrows in Guided Mode
+        if (gameMode === "guided" && i < round.words.length - 1) {
           const arrow = document.createElement("span");
           arrow.className = "chain-arrow";
           arrow.textContent = "→";
@@ -741,22 +1008,28 @@
     }
 
     function updateClue() {
-      const round = ROUNDS[currentRoundIndex];
+      const round = getActiveRounds()[currentRoundIndex];
       const target = round.words[currentWordIndex];
-      const startNote =
-        currentWordIndex === 0
-          ? `Starts with "${target.word[0]}"`
-          : `Starts on glowing "${target.word[0]}"`;
 
-      document.getElementById("clue-meta").textContent =
-        `Word ${currentWordIndex + 1} of ${round.words.length} • ${startNote} • ${target.word.length} Letters`;
+      if (gameMode === "guided") {
+        const startNote =
+          currentWordIndex === 0
+            ? `Starts with "${target.word[0]}"`
+            : `Starts on glowing "${target.word[0]}"`;
+        document.getElementById("clue-meta").textContent =
+          `Word ${currentWordIndex + 1} of ${round.words.length} • ${startNote} • ${target.word.length} Letters`;
+      } else {
+        document.getElementById("clue-meta").textContent =
+          `Word ${currentWordIndex + 1} of ${round.words.length} • Unchained • ${target.word.length} Letters`;
+      }
+
       document.getElementById("clue-text").textContent = target.clue;
     }
 
     function updateStats() {
-      const round = ROUNDS[currentRoundIndex];
+      const round = getActiveRounds()[currentRoundIndex];
       const accuracy = attempts === 0 ? 100 : Math.round((correctCount / attempts) * 100);
-      const bestKey = `wordChainBest_${round.id}`;
+      const bestKey = `wordGameBest_${gameMode}_${round.id}`;
       const bestScore = localStorage.getItem(bestKey);
 
       document.getElementById("stat-score").textContent = score;
@@ -781,41 +1054,74 @@
       roundFinished = true;
       clearInterval(timerInterval);
 
-      const round = ROUNDS[currentRoundIndex];
+      const rounds = getActiveRounds();
+      const round = rounds[currentRoundIndex];
       const accuracy = Math.round((correctCount / attempts) * 100);
       const timeBonus = Math.max(0, 120 - secondsElapsed);
       score += timeBonus;
 
-      // Save personal best
-      const bestKey = `wordChainBest_${round.id}`;
+      // Save personal best per mode and round
+      const bestKey = `wordGameBest_${gameMode}_${round.id}`;
       const prevBest = parseInt(localStorage.getItem(bestKey) || "0", 10);
-      if (score > prevBest) {
+      const isNewBest = score > prevBest;
+      if (isNewBest) {
         localStorage.setItem(bestKey, score);
       }
 
       // Calculate performance rank
       let rank = "Word Apprentice";
-      if (accuracy >= 90 && hintsUsed === 0) rank = "S-Rank: Word Chain Master!";
+      if (accuracy >= 90 && hintsUsed === 0) rank = "S-Rank: Vocabulary Master!";
       else if (accuracy >= 75) rank = "A-Rank: Sharp Solver!";
       else if (accuracy >= 50) rank = "B-Rank: Solid Word Finder!";
 
+      const modeLabel = gameMode === "guided" ? "Guided Mode (Word Chain)" : "Challenge Mode (Unchained)";
+      const timeStr = document.getElementById("stat-time").textContent;
+
+      // Update main banner
       document.getElementById("clue-meta").textContent = `${round.title} Completed!`;
-      document.getElementById("clue-text").textContent = "All 6 vocabulary words chained together!";
-      document.getElementById("summary-rank").textContent = rank;
-      document.getElementById("summary-details").innerHTML =
-        `<strong>Final Score:</strong> ${score} (includes +${timeBonus} speed bonus)<br>` +
-        `<strong>Accuracy:</strong> ${accuracy}% &nbsp;|&nbsp; <strong>Time:</strong> ${document.getElementById("stat-time").textContent} &nbsp;|&nbsp; <strong>Hints Used:</strong> ${hintsUsed}`;
+      document.getElementById("clue-text").textContent = "All 6 vocabulary words found!";
+      setFeedback("Awesome job! You found every word in this round!", "good");
 
-      const nextBtn = document.getElementById("next-round-btn");
-      nextBtn.textContent = currentRoundIndex < ROUNDS.length - 1 ? "Play Next Round" : "Replay Round 1";
+      // Populate Victory Popup Modal
+      document.getElementById("modal-mode-tag").textContent = `${modeLabel} • ${round.title}`;
+      document.getElementById("modal-title").textContent =
+        gameMode === "guided" ? "Word Chain Complete!" : "Challenge Complete!";
+      document.getElementById("modal-rank").textContent = rank;
+      document.getElementById("modal-best-banner").style.display = isNewBest ? "block" : "none";
+      document.getElementById("modal-score").textContent = score;
+      document.getElementById("modal-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("modal-time").textContent = timeStr;
+      document.getElementById("modal-hints").textContent = hintsUsed;
+      document.getElementById("modal-bonus-note").textContent = `Includes +${timeBonus} speed bonus points!`;
 
-      document.getElementById("summary-box").style.display = "block";
-      setFeedback("You completed the entire Word Chain!", "good");
+      const nextBtn = document.getElementById("modal-next-btn");
+      nextBtn.textContent = currentRoundIndex < rounds.length - 1 ? "Play Next Round" : "Replay Round 1";
+
+      const switchBtn = document.getElementById("modal-switch-btn");
+      switchBtn.textContent = gameMode === "guided" ? "Try Challenge Mode" : "Try Guided Mode";
+
+      // Show fallback banner above board & open the popup modal
+      document.getElementById("complete-banner").style.display = "flex";
       updateStats();
+      openModal();
+    }
+
+    function openModal() {
+      document.getElementById("victory-modal").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("victory-modal").classList.remove("show");
+    }
+
+    function switchModeFromModal() {
+      const targetMode = gameMode === "guided" ? "challenge" : "guided";
+      setMode(targetMode);
     }
 
     function nextRound() {
-      const nextIdx = (currentRoundIndex + 1) % ROUNDS.length;
+      const rounds = getActiveRounds();
+      const nextIdx = (currentRoundIndex + 1) % rounds.length;
       loadRound(nextIdx);
     }
 
@@ -824,6 +1130,14 @@
       el.textContent = msg;
       el.className = "feedback-bar" + (type ? ` ${type}` : "");
     }
+
+    // Close modal if user clicks dark backdrop or presses Escape
+    document.getElementById("victory-modal").addEventListener("click", (e) => {
+      if (e.target.id === "victory-modal") closeModal();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
 
     // Start Round 1 on load
     loadRound(0);
