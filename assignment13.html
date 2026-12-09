@@ -41,7 +41,13 @@
       margin-bottom: 20px;
     }
     .rules-box h3 { margin: 0 0 10px 0; text-align: left; font-size: 1.08rem; color: #db2777; }
-    .rules-box ol { margin: 0; padding-left: 20px; color: #444; font-size: 0.93rem; }
+    .rules-box ol {
+      margin: 0;
+      padding-left: 20px;
+      color: #444;
+      font-size: 0.93rem;
+      text-align: justify;
+    }
     .rules-box li { margin-bottom: 6px; }
     .rules-box li:last-child { margin-bottom: 0; }
 
@@ -289,13 +295,35 @@
       font-weight: bold;
       cursor: pointer;
       font-size: 0.95rem;
-      transition: opacity 0.2s, transform 0.15s;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
     }
     .action-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
     .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-hint { background: #db2777; color: #ffffff; }
+    .btn-hint.out-of-hints {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 2px solid #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+    }
     .btn-clear { background: #f3f4f6; color: #333; border: 1px solid #ccc; }
     .btn-reset { background: #89bfa3; color: #ffffff; }
+
+    /* Out-of-Hints Alert Box (appears only when clicked at 0) */
+    .hint-alert {
+      display: none;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1.5px solid #ef4444;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      text-align: center;
+    }
+    .hint-alert.show {
+      display: inline-block;
+    }
 
     /* Victory Popup Modal */
     .modal-overlay {
@@ -453,7 +481,7 @@
           <li><strong>Choose Mode &amp; Topic:</strong> <strong>Guided Mode</strong> chains each word from the glowing pink letter (across or down) after Word 1. <strong>Challenge Mode</strong> hides unchained words anywhere on the board, including diagonals.</li>
           <li><strong>Solve the Clue:</strong> Use the active clue and letter count to uncover the hidden word.</li>
           <li><strong>Highlight Your Answer:</strong> Click and drag in a straight line, or click the first and last tile. Words can run forward or backward.</li>
-          <li><strong>Score &amp; Beat the Clock:</strong> The timer starts on your first click. Guided: <strong>+100 pts</strong> (+25 streak, -15 miss, 3 hints). Challenge: <strong>+150 pts</strong> (+35 streak, -20 miss, 2 hints).</li>streak bonus, -15 wrong guess). Challenge Mode awards <strong>+150 pts</strong> (+35 streak bonus, -20 wrong guess).</li>
+          <li><strong>Score &amp; Beat the Clock:</strong> The timer starts on your first click. Guided Mode awards <strong>+100 pts</strong> (+25 streak, -15 miss, -25 hint). Challenge Mode awards <strong>+150 pts</strong> (+35 streak, -20 miss, -30 hint).</li>
         </ol>
       </div>
 
@@ -521,10 +549,12 @@
         <div class="feedback-bar" id="feedback-bar">Click or drag across letters on the grid to start the timer!</div>
 
         <div class="controls">
-          <button class="action-btn btn-hint" id="hint-btn" onclick="useHint()">Use Hint (3 left, -25 pts)</button>
+          <button class="action-btn btn-hint" id="hint-btn" onclick="useHint()">Use Hint (3)</button>
           <button class="action-btn btn-clear" onclick="clearSelection()">Clear Selection</button>
           <button class="action-btn btn-reset" onclick="loadRound(currentRoundIndex)">Restart Round</button>
         </div>
+
+        <div class="hint-alert" id="hint-alert" role="alert">No hints left for this round.</div>
       </div>
     </div>
   </main>
@@ -614,7 +644,7 @@
       }
     ];
 
-    // Verified 10x10 Challenge Mode (Unchained + Diagonals) puzzles - 7 tougher words each
+    // Challenge Mode (Unchained + Diagonals) puzzles
     const CHALLENGE_ROUNDS = [
       {
         id: "nature",
@@ -720,7 +750,7 @@
       if (mode === "guided") {
         descEl.textContent = "Guided Mode: Solve Word 1 on your own, then follow the glowing pink anchor tile up, down, left, or right through all 7 chained words.";
       } else {
-        descEl.textContent = "Challenge Mode: No chain rule and no glowing anchor! Hunt all 7 words horizontally, vertically, or diagonally for +150 pts each (max 2 hints).";
+        descEl.textContent = "Challenge Mode: No chain rule and no glowing anchor! Hunt all 7 words horizontally, vertically, or diagonally for +150 pts each.";
       }
 
       loadRound(currentRoundIndex);
@@ -736,9 +766,10 @@
       isDragging = false;
       roundFinished = false;
 
-      // Hide victory modal and reopen banner
+      // Hide victory modal, reopen banner, and out-of-hints alert
       closeModal();
       document.getElementById("complete-banner").style.display = "none";
+      document.getElementById("hint-alert").classList.remove("show");
 
       // Stop and reset timer (waits for first click/selection)
       clearInterval(timerInterval);
@@ -868,6 +899,9 @@
     function handleCellDown(r, c) {
       if (roundFinished) return;
 
+      // Hide out-of-hints message when player resumes playing
+      document.getElementById("hint-alert").classList.remove("show");
+
       // Start the timer on the player's first tile click/selection
       if (!timerStarted) {
         startTimer();
@@ -982,15 +1016,25 @@
     function updateHintButton() {
       const btn = document.getElementById("hint-btn");
       const remaining = getMaxHints() - hintsUsed;
-      const cost = getHintCost();
-      btn.textContent = remaining > 0
-        ? `Use Hint (${remaining} left, -${cost} pts)`
-        : "No Hints Left";
-      btn.disabled = roundFinished || remaining <= 0;
+
+      btn.textContent = `Use Hint (${remaining})`;
+      btn.classList.toggle("out-of-hints", remaining <= 0);
+      btn.disabled = roundFinished;
+
+      if (remaining > 0 || roundFinished) {
+        document.getElementById("hint-alert").classList.remove("show");
+      }
     }
 
     function useHint() {
-      if (roundFinished || hintsUsed >= getMaxHints()) return;
+      if (roundFinished) return;
+
+      // Only show out-of-hints alert message if the player clicks while at 0
+      if (hintsUsed >= getMaxHints()) {
+        document.getElementById("hint-alert").classList.add("show");
+        return;
+      }
+
       const round = getActiveRounds()[currentRoundIndex];
       const target = round.words[currentWordIndex];
       const cells = getWordCells(target);
