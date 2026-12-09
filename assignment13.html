@@ -37,14 +37,15 @@
       background: #fdf2f8;
       border: 2px solid #fbcfe8;
       border-radius: 12px;
-      padding: 14px 20px;
+      padding: 16px 22px;
       margin-bottom: 20px;
     }
-    .rules-box h3 { margin: 0 0 8px 0; text-align: left; font-size: 1.05rem; color: #db2777; }
-    .rules-box ol { margin: 0; padding-left: 20px; color: #444; font-size: 0.92rem; }
-    .rules-box li { margin-bottom: 4px; }
+    .rules-box h3 { margin: 0 0 10px 0; text-align: left; font-size: 1.08rem; color: #db2777; }
+    .rules-box ol { margin: 0; padding-left: 20px; color: #444; font-size: 0.93rem; }
+    .rules-box li { margin-bottom: 6px; }
+    .rules-box li:last-child { margin-bottom: 0; }
 
-    /* Difficulty Mode Toggle (Option D) */
+    /* Difficulty Mode Toggle */
     .mode-toggle-wrapper {
       display: flex;
       flex-direction: column;
@@ -140,7 +141,7 @@
       padding: 5px 12px;
       border-radius: 16px;
       font-weight: bold;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       background: #eeeeee;
       color: #888;
       border: 1px solid #ddd;
@@ -168,7 +169,7 @@
     .clue-text { font-size: 1.15rem; font-weight: 600; margin: 6px 0 0 0; }
     .hint-text { font-size: 0.9rem; color: #fde68a; margin-top: 6px; min-height: 20px; }
 
-    /* Quick Re-open Banner (shown if player closes modal to inspect board) */
+    /* Quick Re-open Banner */
     .complete-banner {
       display: none;
       width: 100%;
@@ -196,27 +197,29 @@
       gap: 16px;
     }
 
-    /* 8x8 Word Search Grid */
+    /* 10x10 Word Search Grid */
     .word-grid {
       display: grid;
-      grid-template-columns: repeat(8, 48px);
-      grid-template-rows: repeat(8, 48px);
-      gap: 6px;
+      grid-template-columns: repeat(10, 42px);
+      grid-template-rows: repeat(10, 42px);
+      gap: 5px;
       background: #fdf2f8;
       padding: 12px;
       border-radius: 14px;
       border: 2px solid #89bfa3;
       user-select: none;
       -webkit-user-select: none;
+      max-width: 100%;
+      overflow-x: auto;
     }
 
     .grid-cell {
-      width: 48px;
-      height: 48px;
+      width: 42px;
+      height: 42px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: bold;
       color: #333;
       background: #ffffff;
@@ -228,7 +231,7 @@
 
     .grid-cell:hover {
       border-color: #db2777;
-      transform: scale(1.04);
+      transform: scale(1.05);
     }
 
     .grid-cell.found {
@@ -288,12 +291,13 @@
       font-size: 0.95rem;
       transition: opacity 0.2s, transform 0.15s;
     }
-    .action-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .action-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-hint { background: #db2777; color: #ffffff; }
     .btn-clear { background: #f3f4f6; color: #333; border: 1px solid #ccc; }
     .btn-reset { background: #89bfa3; color: #ffffff; }
 
-    /* Victory Popup Modal (Option A) */
+    /* Victory Popup Modal */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -446,10 +450,10 @@
       <div class="rules-box">
         <h3>How to Play</h3>
         <ol>
-          <li>Choose <strong>Guided Mode</strong> (each new word chains from the glowing pink last letter of the previous word) or <strong>Challenge Mode</strong> (no chain rule, no glowing start letter, and extra bonus points).</li>
-          <li>Read the <strong>Crossword Clue</strong> and letter count below.</li>
-          <li><strong>Click and drag</strong> across letters in a straight line (up, down, left, or right), or <strong>click the first letter and then click the last letter</strong> to select your answer.</li>
-          <li>Earn <strong>+100 points</strong> per word in Guided Mode (+25 streak bonus) or <strong>+150 points</strong> per word in Challenge Mode (+35 streak bonus). Wrong guesses cost <strong>-15 points</strong>, and hints cost <strong>-25 points</strong>. The timer begins when you select your first letter.</li>
+          <li><strong>Choose Mode &amp; Topic:</strong> <strong>Guided Mode</strong> chains each word from the glowing pink letter (across or down) after Word 1. <strong>Challenge Mode</strong> hides unchained words anywhere on the board, including diagonals.</li>
+          <li><strong>Solve the Clue:</strong> Use the active clue and letter count to uncover the hidden word.</li>
+          <li><strong>Highlight Your Answer:</strong> Click and drag in a straight line, or click the first and last tile. Words can run forward or backward.</li>
+          <li><strong>Score &amp; Beat the Clock:</strong> The timer starts on your first click. Guided: <strong>+100 pts</strong> (+25 streak, -15 miss, 3 hints). Challenge: <strong>+150 pts</strong> (+35 streak, -20 miss, 2 hints).</li>streak bonus, -15 wrong guess). Challenge Mode awards <strong>+150 pts</strong> (+35 streak bonus, -20 wrong guess).</li>
         </ol>
       </div>
 
@@ -457,9 +461,9 @@
       <div class="mode-toggle-wrapper">
         <div class="mode-toggle">
           <button class="mode-btn active" id="mode-guided" onclick="setMode('guided')">Guided Mode (Word Chain)</button>
-          <button class="mode-btn" id="mode-challenge" onclick="setMode('challenge')">Challenge Mode (Unchained + Bonus Pts)</button>
+          <button class="mode-btn" id="mode-challenge" onclick="setMode('challenge')">Challenge Mode (Unchained)</button>
         </div>
-        <p class="mode-desc" id="mode-desc">Guided Mode: Every new word starts directly on the glowing dark pink last letter of the previous word.</p>
+        <p class="mode-desc" id="mode-desc">Guided Mode: Solve Word 1 on your own, then follow the glowing pink anchor tile up, down, left, or right through all 7 chained words.</p>
       </div>
 
       <!-- Level Picker -->
@@ -477,7 +481,7 @@
         </div>
         <div class="stat-box">
           <div class="stat-label">Words Found</div>
-          <div class="stat-value" id="stat-words">0 / 6</div>
+          <div class="stat-value" id="stat-words">0 / 7</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Accuracy</div>
@@ -498,7 +502,7 @@
 
       <!-- Active Crossword Clue -->
       <div class="clue-panel">
-        <div class="clue-meta" id="clue-meta">Word 1 of 6</div>
+        <div class="clue-meta" id="clue-meta">Word 1 of 7</div>
         <div class="clue-text" id="clue-text">Loading clue...</div>
         <div class="hint-text" id="hint-text"></div>
       </div>
@@ -517,7 +521,7 @@
         <div class="feedback-bar" id="feedback-bar">Click or drag across letters on the grid to start the timer!</div>
 
         <div class="controls">
-          <button class="action-btn btn-hint" onclick="useHint()">Use Hint (-25 pts)</button>
+          <button class="action-btn btn-hint" id="hint-btn" onclick="useHint()">Use Hint (3 left, -25 pts)</button>
           <button class="action-btn btn-clear" onclick="clearSelection()">Clear Selection</button>
           <button class="action-btn btn-reset" onclick="loadRound(currentRoundIndex)">Restart Round</button>
         </div>
@@ -530,7 +534,7 @@
     <div class="modal-card">
       <div class="modal-mode-tag" id="modal-mode-tag">Guided Mode</div>
       <h2 id="modal-title">Round Complete!</h2>
-      <div class="rank-badge" id="modal-rank">S-Rank: Word Chain Master!</div>
+      <div class="rank-badge" id="modal-rank">S-Rank: Vocabulary Master!</div>
       <div class="best-banner" id="modal-best-banner">New Personal Best Score!</div>
 
       <div class="modal-stats">
@@ -567,88 +571,94 @@
   </footer>
 
   <script>
-    // Chained puzzles
+    // Guided Mode (Chained) puzzles
     const GUIDED_ROUNDS = [
       {
         id: "nature",
         title: "Nature & Earth",
         words: [
-          { word: "OCEAN", start: [0, 1], dir: [0, 1],  clue: "A huge body of salt water covering most of Earth." },
-          { word: "NEST",  start: [0, 5], dir: [1, 0],  clue: "A cozy structure built by birds to hold their eggs." },
-          { word: "TIGER", start: [3, 5], dir: [0, -1], clue: "A large striped wild cat native to Asia." },
-          { word: "ROOTS", start: [3, 1], dir: [1, 0],  clue: "Underground plant parts that absorb water and nutrients." },
-          { word: "SOLAR", start: [7, 1], dir: [0, 1],  clue: "Type of renewable energy powered by the Sun." },
-          { word: "RAIN",  start: [7, 5], dir: [-1, 0], clue: "Water droplets that fall from clouds to the ground." }
+          { word: "BASALT",  start: [3, 4], dir: [0, 1],  clue: "A dark, fine-grained volcanic rock that forms most of the ocean floor." },
+          { word: "TUNDRA",  start: [3, 9], dir: [1, 0],  clue: "A frigid, treeless polar biome where the subsoil stays permanently frozen." },
+          { word: "ARID",    start: [8, 9], dir: [0, -1], clue: "Describes a dry climate with scarce rainfall and sparse vegetation." },
+          { word: "DELTA",   start: [8, 6], dir: [-1, 0], clue: "A triangular deposit of silt formed where a river empties into the sea." },
+          { word: "AQUIFER", start: [4, 6], dir: [0, -1], clue: "An underground layer of water-bearing rock that supplies wells and springs." },
+          { word: "RIDGE",   start: [4, 0], dir: [-1, 0], clue: "A long, narrow elevated crest running along the top of a mountain range." },
+          { word: "EROSION", start: [0, 0], dir: [0, 1],  clue: "The gradual wearing away of soil and rock by wind, water, or ice." }
         ]
       },
       {
         id: "tech",
         title: "Tech & Coding",
         words: [
-          { word: "CODE",  start: [1, 4], dir: [0, 1],  clue: "Written programming instructions executed by a computer." },
-          { word: "EMAIL", start: [1, 7], dir: [1, 0],  clue: "Electronic messages sent over a computer network." },
-          { word: "LOGIC", start: [5, 7], dir: [0, -1], clue: "Structured reasoning used in if/else conditions." },
-          { word: "CLOUD", start: [5, 3], dir: [-1, 0], clue: "Remote internet servers used to store and run data." },
-          { word: "DATA",  start: [1, 3], dir: [0, -1], clue: "Raw facts and values collected for processing." },
-          { word: "ARRAY", start: [1, 0], dir: [1, 0],  clue: "A data structure that stores an ordered list of items." }
+          { word: "PROXY",  start: [3, 0], dir: [0, 1],  clue: "An intermediary server that forwards requests between a user and the internet." },
+          { word: "YAML",   start: [3, 4], dir: [-1, 0], clue: "A human-readable indentation-based format used for configuration files." },
+          { word: "LINUX",  start: [0, 4], dir: [0, 1],  clue: "A widely used open-source operating system kernel powering most web servers." },
+          { word: "XHTML",  start: [0, 8], dir: [1, 0],  clue: "A stricter XML-compliant version of the standard web page markup language." },
+          { word: "LOGIC",  start: [4, 8], dir: [0, -1], clue: "Boolean reasoning that controls branching and decision-making in code." },
+          { word: "CIPHER", start: [4, 4], dir: [1, 0],  clue: "An algorithm used to encrypt readable plaintext into secret text." },
+          { word: "ROUTER", start: [9, 4], dir: [0, 1],  clue: "A networking device that directs data packets between separate networks." }
         ]
       },
       {
         id: "space",
         title: "Space & Science",
         words: [
-          { word: "ORBIT", start: [4, 2], dir: [0, 1],  clue: "The curved path a planet or moon follows around a star." },
-          { word: "TITAN", start: [4, 6], dir: [-1, 0], clue: "Saturn's largest moon, famous for its thick atmosphere." },
-          { word: "NOVA",  start: [0, 6], dir: [0, -1], clue: "A sudden bright explosion on the surface of a star." },
-          { word: "ATOM",  start: [0, 3], dir: [1, 0],  clue: "The basic microscopic building block of matter." },
-          { word: "MARS",  start: [3, 3], dir: [0, -1], clue: "The fourth planet from the Sun, known as the Red Planet." },
-          { word: "SPACE", start: [3, 0], dir: [1, 0],  clue: "The vast expanse beyond Earth's atmosphere." }
+          { word: "PULSAR",  start: [0, 4], dir: [0, 1],  clue: "A rapidly spinning neutron star that emits regular beams of radiation." },
+          { word: "ROVER",   start: [0, 9], dir: [1, 0],  clue: "A motorized exploration vehicle designed to drive across another planet." },
+          { word: "RADAR",   start: [4, 9], dir: [0, -1], clue: "A detection system that uses reflected radio waves to map distant objects." },
+          { word: "RELIC",   start: [4, 5], dir: [1, 0],  clue: "A surviving remnant from an ancient era, such as cosmic background radiation." },
+          { word: "CORONA",  start: [8, 5], dir: [0, -1], clue: "The blazing outer atmosphere of the Sun visible during a total eclipse." },
+          { word: "APOGEE",  start: [8, 0], dir: [-1, 0], clue: "The point in an orbit where a satellite is farthest from Earth." },
+          { word: "ECLIPSE", start: [3, 0], dir: [0, 1],  clue: "An astronomical event where one celestial body casts its shadow on another." }
         ]
       }
     ];
 
-    // Verified 8x8 Challenge Mode (Unchained Crossword Word Search) puzzles
+    // Verified 10x10 Challenge Mode (Unchained + Diagonals) puzzles - 7 tougher words each
     const CHALLENGE_ROUNDS = [
       {
         id: "nature",
         title: "Nature & Earth",
         words: [
-          { word: "FOREST", start: [0, 1], dir: [0, 1],  clue: "A large area covered densely with trees and undergrowth." },
-          { word: "RIVER",  start: [0, 3], dir: [1, 0],  clue: "A natural flowing stream of fresh water heading to the sea." },
-          { word: "CORAL",  start: [2, 7], dir: [1, 0],  clue: "Marine organisms that form colorful underwater reefs." },
-          { word: "STORM",  start: [5, 0], dir: [-1, 0], clue: "A violent weather event with strong winds and heavy rain." },
-          { word: "BLOOM",  start: [6, 5], dir: [0, -1], clue: "A flower or the state of a plant opening its petals." },
-          { word: "FERN",   start: [4, 5], dir: [-1, 0], clue: "A leafy green non-flowering plant that grows in shady woods." }
+          { word: "GLACIER", start: [0, 0], dir: [1, 1],   clue: "A massive slow-moving river of compacted ice carving out valleys." },
+          { word: "CANOPY",  start: [0, 9], dir: [0, -1],  clue: "The dense upper layer of tree branches in a rainforest." },
+          { word: "DROUGHT", start: [9, 1], dir: [0, 1],   clue: "An extended period of abnormally low rainfall causing water shortages." },
+          { word: "ESTUARY", start: [8, 0], dir: [-1, 0],  clue: "A coastal body of water where freshwater rivers meet ocean tides." },
+          { word: "MONSOON", start: [2, 9], dir: [1, 0],   clue: "A seasonal prevailing wind bringing intense heavy rains." },
+          { word: "AQUIFER", start: [8, 7], dir: [-1, -1], clue: "An underground layer of permeable rock that holds groundwater." },
+          { word: "BIOME",   start: [1, 7], dir: [1, 0],   clue: "A major ecological community defined by its climate and wildlife." }
         ]
       },
       {
         id: "tech",
         title: "Tech & Coding",
         words: [
-          { word: "SCRIPT", start: [0, 2], dir: [0, 1],  clue: "A file of code interpreted to automate tasks on a web page." },
-          { word: "SERVER", start: [0, 2], dir: [1, 0],  clue: "A computer system that delivers web pages and data to clients." },
-          { word: "PIXEL",  start: [7, 6], dir: [0, -1], clue: "The smallest single dot of color on a digital screen." },
-          { word: "CACHE",  start: [2, 6], dir: [1, 0],  clue: "Temporary fast-access memory used to load sites quicker." },
-          { word: "DEBUG",  start: [6, 0], dir: [-1, 0], clue: "The process of finding and fixing errors in a program." },
-          { word: "HTML",   start: [5, 7], dir: [-1, 0], clue: "The standard markup language used to structure web pages." }
+          { word: "ENCRYPT",  start: [0, 0], dir: [1, 1],  clue: "To scramble readable data into secret code to protect privacy." },
+          { word: "BOOLEAN",  start: [0, 9], dir: [0, -1], clue: "A programming data type with only two values: true or false." },
+          { word: "FIREWALL", start: [2, 9], dir: [1, 0],  clue: "A network security barrier that monitors and filters incoming traffic." },
+          { word: "PAYLOAD",  start: [8, 0], dir: [-1, 0], clue: "The core data or executable content carried inside a network packet." },
+          { word: "RUNTIME",  start: [9, 7], dir: [0, -1], clue: "The phase during which a compiled or scripted program is actively executing." },
+          { word: "COMPILE",  start: [8, 2], dir: [-1, 1], clue: "To translate human-readable source code into machine language." },
+          { word: "SOCKET",   start: [3, 8], dir: [1, 0],  clue: "A software endpoint used for two-way communication across a network." }
         ]
       },
       {
         id: "space",
         title: "Space & Science",
         words: [
-          { word: "COMET",  start: [1, 0], dir: [0, 1],  clue: "An icy space object that grows a glowing tail near the Sun." },
-          { word: "METEOR", start: [1, 2], dir: [1, 0],  clue: "A space rock that burns brightly as it enters Earth's sky." },
-          { word: "VENUS",  start: [0, 7], dir: [0, -1], clue: "The hottest planet in our solar system, second from the Sun." },
-          { word: "ROCKET", start: [2, 6], dir: [1, 0],  clue: "A powerful vehicle propelled into space by jet engines." },
-          { word: "LUNAR",  start: [7, 4], dir: [0, -1], clue: "A scientific term relating specifically to the Moon." },
-          { word: "EARTH",  start: [2, 4], dir: [1, 0],  clue: "The third planet from the Sun and the only known world with life." }
+          { word: "SOLSTICE", start: [0, 0], dir: [1, 1],  clue: "Either of the two days each year with the longest or shortest daylight." },
+          { word: "GRAVITY",  start: [9, 1], dir: [0, 1],  clue: "The fundamental force pulling objects with mass toward one another." },
+          { word: "EQUINOX",  start: [0, 9], dir: [0, -1], clue: "The moment twice a year when day and night are nearly equal in length." },
+          { word: "NEUTRON",  start: [8, 0], dir: [-1, 0], clue: "A subatomic particle in an atomic nucleus carrying no electric charge." },
+          { word: "PHOTON",   start: [2, 9], dir: [1, 0],  clue: "A tiny massless packet of electromagnetic light energy." },
+          { word: "ISOTOPE",  start: [7, 1], dir: [-1, 1], clue: "A variant of a chemical element with a different number of neutrons." },
+          { word: "ZENITH",   start: [3, 8], dir: [1, 0],  clue: "The point in the sky directly overhead an observer." }
         ]
       }
     ];
 
-    const GRID_SIZE = 8;
-    const FILLER_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const GRID_SIZE = 10;
+    const COMMON_DECOYS = "ETAOINSHRDLUCMWFGYPBV";
 
     let gameMode = "guided"; // "guided" or "challenge"
     let currentRoundIndex = 0;
@@ -678,6 +688,14 @@
       return gameMode === "guided" ? GUIDED_ROUNDS : CHALLENGE_ROUNDS;
     }
 
+    function getMaxHints() {
+      return gameMode === "challenge" ? 2 : 3;
+    }
+
+    function getHintCost() {
+      return gameMode === "challenge" ? 30 : 25;
+    }
+
     function getWordCells(wordObj) {
       const cells = [];
       for (let i = 0; i < wordObj.word.length; i++) {
@@ -700,9 +718,9 @@
 
       const descEl = document.getElementById("mode-desc");
       if (mode === "guided") {
-        descEl.textContent = "Guided Mode: Every new word starts directly on the glowing dark pink last letter of the previous word.";
+        descEl.textContent = "Guided Mode: Solve Word 1 on your own, then follow the glowing pink anchor tile up, down, left, or right through all 7 chained words.";
       } else {
-        descEl.textContent = "Challenge Mode: No chain rule and no glowing start tile. Words are hidden independently across the grid for +150 pts each!";
+        descEl.textContent = "Challenge Mode: No chain rule and no glowing anchor! Hunt all 7 words horizontally, vertically, or diagonally for +150 pts each (max 2 hints).";
       }
 
       loadRound(currentRoundIndex);
@@ -743,14 +761,15 @@
 
       document.getElementById("hint-text").textContent = "";
       if (gameMode === "guided") {
-        setFeedback("Find Word #1 by dragging across letters or clicking the start and end tiles. Timer starts on your first click!", "");
+        setFeedback("Solve Word #1 on your own to start the chain! Click or drag letters to begin the timer.", "");
       } else {
-        setFeedback("Challenge Mode active! Solve the clue and hunt anywhere on the grid. Timer starts on your first click!", "");
+        setFeedback("Challenge Mode ready! Words can run horizontally, vertically, or diagonally. Click or drag to start!", "");
       }
 
       buildBoard();
       renderChainTrack();
       updateClue();
+      updateHintButton();
       updateStats();
     }
 
@@ -758,7 +777,11 @@
       const round = getActiveRounds()[currentRoundIndex];
       boardLetters = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(""));
 
-      // Place words on the 8x8 grid
+      // Build smart decoy pool from the round's own letters + common letters
+      const roundLetters = round.words.map(w => w.word).join("");
+      const decoyPool = roundLetters + COMMON_DECOYS;
+
+      // Place words on the 10x10 grid
       round.words.forEach(wObj => {
         const cells = getWordCells(wObj);
         cells.forEach(([r, c], idx) => {
@@ -766,11 +789,11 @@
         });
       });
 
-      // Fill empty spaces with random letters
+      // Fill empty spaces with realistic decoy letters
       for (let r = 0; r < GRID_SIZE; r++) {
         for (let c = 0; c < GRID_SIZE; c++) {
           if (boardLetters[r][c] === "") {
-            boardLetters[r][c] = FILLER_LETTERS[Math.floor(Math.random() * FILLER_LETTERS.length)];
+            boardLetters[r][c] = decoyPool[Math.floor(Math.random() * decoyPool.length)];
           }
         }
       }
@@ -785,7 +808,7 @@
       const round = getActiveRounds()[currentRoundIndex];
       let activeStartKey = null;
 
-      // Only show glowing pink anchor tile in Guided Mode
+      // Only show glowing pink anchor tile in Guided Mode (after Word 1 is found)
       if (gameMode === "guided" && !roundFinished && currentWordIndex > 0) {
         const prevWord = round.words[currentWordIndex - 1];
         const prevCells = getWordCells(prevWord);
@@ -821,7 +844,14 @@
     }
 
     function getLineCells(r1, c1, r2, c2) {
-      if (r1 !== r2 && c1 !== c2) return null; // Straight horizontal or vertical only
+      const isStraight = r1 === r2 || c1 === c2;
+      const isDiagonal = Math.abs(r2 - r1) === Math.abs(c2 - c1);
+
+      // Diagonals are enabled in Challenge Mode; Guided Mode uses horizontal/vertical lines
+      if (!isStraight && !(gameMode === "challenge" && isDiagonal)) {
+        return null;
+      }
+
       const cells = [];
       const dr = Math.sign(r2 - r1);
       const dc = Math.sign(c2 - c1);
@@ -886,7 +916,10 @@
       } else if (selectedCells.length === 1) {
         // Keep single clicked cell as start anchor for two-click mode
         anchorCell = selectedCells[0];
-        setFeedback("Start tile selected! Now click the end tile in the same row or column.", "");
+        const dirHint = gameMode === "challenge"
+          ? "same row, column, or diagonal"
+          : "same row or column";
+        setFeedback(`Start tile selected! Now click the end tile in the ${dirHint}.`, "");
       }
     });
 
@@ -934,10 +967,11 @@
         }
       } else {
         streak = 0;
-        score = Math.max(0, score - 15);
+        const penalty = gameMode === "challenge" ? 20 : 15;
+        score = Math.max(0, score - penalty);
         const pickedText = selectedCells.map(([r, c]) => boardLetters[r][c]).join("");
         selectedCells = [];
-        setFeedback(`"${pickedText}" isn't Word #${currentWordIndex + 1}. (-15 pts) Check the clue and try again!`, "bad");
+        setFeedback(`"${pickedText}" isn't Word #${currentWordIndex + 1}. (-${penalty} pts) Check the clue and try again!`, "bad");
       }
 
       renderChainTrack();
@@ -945,29 +979,45 @@
       renderGrid();
     }
 
+    function updateHintButton() {
+      const btn = document.getElementById("hint-btn");
+      const remaining = getMaxHints() - hintsUsed;
+      const cost = getHintCost();
+      btn.textContent = remaining > 0
+        ? `Use Hint (${remaining} left, -${cost} pts)`
+        : "No Hints Left";
+      btn.disabled = roundFinished || remaining <= 0;
+    }
+
     function useHint() {
-      if (roundFinished) return;
+      if (roundFinished || hintsUsed >= getMaxHints()) return;
       const round = getActiveRounds()[currentRoundIndex];
       const target = round.words[currentWordIndex];
       const cells = getWordCells(target);
 
       hintsUsed++;
-      score = Math.max(0, score - 25);
+      score = Math.max(0, score - getHintCost());
 
-      // Highlight the first tile of the target word that is not already found
+      // Highlight the first unfound tile of the target word
       let revealCell = cells.find(([r, c]) => !foundCells.has(cellKey(r, c)));
       if (!revealCell) revealCell = cells[0];
       hintCells.add(cellKey(revealCell[0], revealCell[1]));
 
+      const [dr, dc] = target.dir;
       let dirLabel = "";
-      if (target.dir[0] === 0 && target.dir[1] === 1) dirLabel = "Right →";
-      if (target.dir[0] === 0 && target.dir[1] === -1) dirLabel = "Left ←";
-      if (target.dir[0] === 1 && target.dir[1] === 0) dirLabel = "Down ↓";
-      if (target.dir[0] === -1 && target.dir[1] === 0) dirLabel = "Up ↑";
+      if (dr === 0 && dc === 1) dirLabel = "Right →";
+      else if (dr === 0 && dc === -1) dirLabel = "Left ←";
+      else if (dr === 1 && dc === 0) dirLabel = "Down ↓";
+      else if (dr === -1 && dc === 0) dirLabel = "Up ↑";
+      else if (dr === 1 && dc === 1) dirLabel = "Diagonally Down-Right ↘";
+      else if (dr === 1 && dc === -1) dirLabel = "Diagonally Down-Left ↙";
+      else if (dr === -1 && dc === 1) dirLabel = "Diagonally Up-Right ↗";
+      else if (dr === -1 && dc === -1) dirLabel = "Diagonally Up-Left ↖";
 
       document.getElementById("hint-text").textContent =
         `Hint: Look ${dirLabel}. The yellow highlighted tile is part of this word!`;
 
+      updateHintButton();
       updateStats();
       renderGrid();
     }
@@ -985,10 +1035,8 @@
           pill.textContent = wObj.word;
         } else if (i === currentWordIndex && !roundFinished) {
           pill.classList.add("current");
-          if (gameMode === "guided") {
-            pill.textContent = i === 0
-              ? `${wObj.word[0]}${"_".repeat(wObj.word.length - 1)}`
-              : `${wObj.word[0]}... (${wObj.word.length})`;
+          if (gameMode === "guided" && i > 0) {
+            pill.textContent = `${wObj.word[0]}... (${wObj.word.length})`;
           } else {
             pill.textContent = `Word ${i + 1} (${wObj.word.length} letters)`;
           }
@@ -1014,13 +1062,13 @@
       if (gameMode === "guided") {
         const startNote =
           currentWordIndex === 0
-            ? `Starts with "${target.word[0]}"`
+            ? "Find Word 1 to start the chain"
             : `Starts on glowing "${target.word[0]}"`;
         document.getElementById("clue-meta").textContent =
           `Word ${currentWordIndex + 1} of ${round.words.length} • ${startNote} • ${target.word.length} Letters`;
       } else {
         document.getElementById("clue-meta").textContent =
-          `Word ${currentWordIndex + 1} of ${round.words.length} • Unchained • ${target.word.length} Letters`;
+          `Word ${currentWordIndex + 1} of ${round.words.length} • Unchained (Includes Diagonals) • ${target.word.length} Letters`;
       }
 
       document.getElementById("clue-text").textContent = target.clue;
@@ -1029,7 +1077,7 @@
     function updateStats() {
       const round = getActiveRounds()[currentRoundIndex];
       const accuracy = attempts === 0 ? 100 : Math.round((correctCount / attempts) * 100);
-      const bestKey = `wordGameBest_${gameMode}_${round.id}`;
+      const bestKey = `wordGame10Best_${gameMode}_${round.id}`;
       const bestScore = localStorage.getItem(bestKey);
 
       document.getElementById("stat-score").textContent = score;
@@ -1053,15 +1101,16 @@
     function finishRound() {
       roundFinished = true;
       clearInterval(timerInterval);
+      updateHintButton();
 
       const rounds = getActiveRounds();
       const round = rounds[currentRoundIndex];
       const accuracy = Math.round((correctCount / attempts) * 100);
-      const timeBonus = Math.max(0, 120 - secondsElapsed);
+      const timeBonus = Math.max(0, 180 - secondsElapsed);
       score += timeBonus;
 
       // Save personal best per mode and round
-      const bestKey = `wordGameBest_${gameMode}_${round.id}`;
+      const bestKey = `wordGame10Best_${gameMode}_${round.id}`;
       const prevBest = parseInt(localStorage.getItem(bestKey) || "0", 10);
       const isNewBest = score > prevBest;
       if (isNewBest) {
@@ -1079,7 +1128,7 @@
 
       // Update main banner
       document.getElementById("clue-meta").textContent = `${round.title} Completed!`;
-      document.getElementById("clue-text").textContent = "All 6 vocabulary words found!";
+      document.getElementById("clue-text").textContent = `All ${round.words.length} vocabulary words found!`;
       setFeedback("Awesome job! You found every word in this round!", "good");
 
       // Populate Victory Popup Modal
